@@ -1,6 +1,9 @@
 #ifndef BOARD_MAIN_COMMS_H
 #define BOARD_MAIN_COMMS_H
 
+// Steering without cruise arms the backup siren only. It must never renew controls_allowed.
+static bool heartbeat_lateral = false;
+
 // linker symbol, see stm32h7x5_flash.ld
 extern int app_start[0xc000]; // Only first 3 sectors of size 0x4000 are used
 
@@ -388,6 +391,7 @@ int comms_control_handler(ControlPacket_t *req, uint8_t *resp) {
         heartbeat_disabled = false;
         mpu_safety_open();
         safety_heartbeat(req->param1 == 1U);
+        heartbeat_lateral = req->param2 == 1U;
         mpu_safety_close();
         break;
       }
