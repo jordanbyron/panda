@@ -93,6 +93,12 @@ class TestSafety(PandaTestCase):
     p.reset()
 
   def test_engaged_mismatch(self):
+    self._check_engaged_mismatch(lateral=False)
+
+  def test_lateral_heartbeat_does_not_hold_controls_allowed(self):
+    self._check_engaged_mismatch(lateral=True)
+
+  def _check_engaged_mismatch(self, lateral):
     p = self.p
     p.set_safety_mode(CarParams.SafetyModel.allOutput)
 
@@ -105,7 +111,7 @@ class TestSafety(PandaTestCase):
     # the first tick lands anywhere in the first second
     t = time.monotonic()
     while (h := p.health())['controls_allowed'] and (time.monotonic() - t) < HEARTBEAT_ENGAGED_MISMATCHES + 1:
-      p.send_heartbeat(engaged=False)
+      p.send_heartbeat(engaged=False, lateral=lateral)
       time.sleep(0.1)
     assert not h['controls_allowed']
     assert time.monotonic() - t >= HEARTBEAT_ENGAGED_MISMATCHES - 1

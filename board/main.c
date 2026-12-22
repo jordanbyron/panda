@@ -125,7 +125,8 @@ static void tick_handler(void) {
     heartbeat_tick_counter += 1U;
 
     // start the siren early on power loss while engaged
-    if (safety.heartbeat_engaged && (heartbeat_tick_counter > 2U) && (current_board->read_voltage_mV() < 6000U)) {
+    const bool siren_armed = safety.heartbeat_engaged || safety.heartbeat_lateral;
+    if (siren_armed && (heartbeat_tick_counter > 2U) && (current_board->read_voltage_mV() < 6000U)) {
       siren_countdown = 3U;
     }
 
@@ -203,7 +204,7 @@ static void tick_handler(void) {
           puth(heartbeat_counter);
           print(" seconds. Safety is set to SILENT mode.\n");
 
-          if (safety.heartbeat_engaged) {
+          if (siren_armed) {
             siren_countdown = 3U;
           }
 
@@ -214,7 +215,7 @@ static void tick_handler(void) {
 
           // clear heartbeat engaged state
           mpu_safety_open();
-          safety_heartbeat(false);
+          safety_heartbeat(false, false);
           mpu_safety_close();
 
           if (safety_setup.current_safety_mode != SAFETY_SILENT) {
@@ -318,6 +319,9 @@ int main(void) {
 
   // init to SILENT and can silent
   set_safety_mode(SAFETY_SILENT, 0U);
+
+  // Start the pinned ignition decoder with no prior message counters.
+  ignition_can_reset();
 
   // enable CAN TXs
   enable_can_transceivers(true);

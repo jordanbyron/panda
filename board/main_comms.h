@@ -22,6 +22,7 @@ static int get_health_pkt(void *dat) {
   health->flags_pkt = 0U;
   health->flags_pkt |= harness_check_ignition() ? HEALTH_FLAG_IGNITION_LINE : 0U;
   health->flags_pkt |= ignition_can ? HEALTH_FLAG_IGNITION_CAN : 0U;
+  health->flags_pkt |= safety.aol_allowed ? HEALTH_FLAG_AOL_ALLOWED : 0U;
   health->flags_pkt |= safety.controls_allowed ? HEALTH_FLAG_CONTROLS_ALLOWED : 0U;
   health->flags_pkt |= power_save_enabled ? HEALTH_FLAG_POWER_SAVE_ENABLED : 0U;
   health->flags_pkt |= heartbeat_lost ? HEALTH_FLAG_HEARTBEAT_LOST : 0U;
@@ -387,7 +388,7 @@ int comms_control_handler(ControlPacket_t *req, uint8_t *resp) {
         heartbeat_lost = false;
         heartbeat_disabled = false;
         mpu_safety_open();
-        safety_heartbeat(req->param1 == 1U);
+        safety_heartbeat(req->param1 == 1U, req->param2 == 1U);
         mpu_safety_close();
         break;
       }
