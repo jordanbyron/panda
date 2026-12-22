@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - master
+      - xt-v1
   pull_request:
 
 concurrency:
