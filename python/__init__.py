@@ -152,6 +152,7 @@ class Panda:
   HEALTH_FLAG_HARDFAULT_RESET = 1 << 8
   HEALTH_FLAG_HEARTBEAT_DISABLED = 1 << 9
   HEALTH_FLAG_AOL_ALLOWED = 1 << 10
+  HEALTH_FLAG_ACC_MAIN_OFF = 1 << 11
 
   H7_DEVICES = [HW_TYPE_RED_PANDA, HW_TYPE_TRES, HW_TYPE_CUATRO, HW_TYPE_BODY]
   SUPPORTED_DEVICES = H7_DEVICES
@@ -540,6 +541,7 @@ class Panda:
       "ignition_line": bool(flags & self.HEALTH_FLAG_IGNITION_LINE),
       "ignition_can": bool(flags & self.HEALTH_FLAG_IGNITION_CAN),
       "aol_allowed": bool(flags & self.HEALTH_FLAG_AOL_ALLOWED),
+      "acc_main_off": bool(flags & self.HEALTH_FLAG_ACC_MAIN_OFF),
       "controls_allowed": bool(flags & self.HEALTH_FLAG_CONTROLS_ALLOWED),
       "car_harness_status": a[9],
       "safety_mode": a[10],

@@ -11,6 +11,19 @@ void self_test_inject(uint8_t test);
 #endif
 bool is_car_safety_mode(uint16_t mode);
 
+// acc_main_on is also false before any CAN is parsed, after a safety mode reset, and in modes
+// that never parse it. Those must not read as the driver switching main off. A reset clears
+// every checksum result, so valid RX checks prove the main switch was parsed since.
+static bool acc_main_off_confirmed(void) {
+  bool rx_valid = !safety.safety_rx_checks_invalid;
+  for (int i = 0; i < safety_setup.current_safety_config.rx_checks_len; i++) {
+    if (!is_msg_valid(i)) {
+      rx_valid = false;
+    }
+  }
+  return aol_enabled() && rx_valid && !safety.acc_main_on;
+}
+
 static int get_health_pkt(void *dat) {
   COMPILE_TIME_ASSERT(sizeof(struct health_t) <= USBPACKET_MAX_SIZE);
   struct health_t * health = (struct health_t*)dat;
@@ -23,6 +36,7 @@ static int get_health_pkt(void *dat) {
   health->flags_pkt |= harness_check_ignition() ? HEALTH_FLAG_IGNITION_LINE : 0U;
   health->flags_pkt |= ignition_can ? HEALTH_FLAG_IGNITION_CAN : 0U;
   health->flags_pkt |= safety.aol_allowed ? HEALTH_FLAG_AOL_ALLOWED : 0U;
+  health->flags_pkt |= acc_main_off_confirmed() ? HEALTH_FLAG_ACC_MAIN_OFF : 0U;
   health->flags_pkt |= safety.controls_allowed ? HEALTH_FLAG_CONTROLS_ALLOWED : 0U;
   health->flags_pkt |= power_save_enabled ? HEALTH_FLAG_POWER_SAVE_ENABLED : 0U;
   health->flags_pkt |= heartbeat_lost ? HEALTH_FLAG_HEARTBEAT_LOST : 0U;
